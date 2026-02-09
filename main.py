@@ -26,12 +26,12 @@ def liste_apprenant():
         print("Aucun apprenant disponible")
     else:
         for row in rows:
-            print(f"{row[0]}- {row[1]} {row[2]} {row[4]} {row[3]} {row[5]} {row[6]}")
+            print(f"{row[0]}- {row[1]} {row[2]} {row[4]} {row[3]}")
 
-def modifier_apprenant(id_student, statut_pointage):
+def modifier_apprenant(statut_pointage, date_pointage, heure_pointage, id_student):
     cursor = connection.cursor()
-    query ="Update apprenant set statut_pointage = %s where id_student = %s"
-    cursor.execute(query, (statut_pointage, id_student))
+    query ="Update apprenant set statut_pointage = %s , date_pointage = %s, heure_pointage = %s where id_student = %s"
+    cursor.execute(query, (statut_pointage, date_pointage, heure_pointage, id_student))
     connection.commit()
     print(f"L'apprenant avec l'id {id_student} est marqué comme {statut_pointage}")
 def supprimer_apprenant(id_student):
@@ -51,12 +51,14 @@ def liste_apprenant_presents():
             dic_present = {
             "nom": row[1],
             "prenom": row[2],
-            "promo": row[4]
+            "promo": row[4],
+            "date": row[5],
+            "heure": row[6]
             }
             list_present.append(dic_present)
     if list_present:
         for element in list_present:
-            print(f"{element["prenom"]} {element["nom"]} {element["promo"]}")
+            print(f"{element["prenom"]} {element["nom"]} {element["promo"]} {element["date"]} {element["heure"]}")
     else:
         print("Aucun apprenant présent")
 def rechercher():
@@ -69,15 +71,16 @@ def rechercher():
     else:
         nom = input("Entrer le nom : ")
         prenom = input("Entrer le prenom : ")
+        found = False
         for row in rows:
             if row[1].lower()==nom.lower() and row[2].lower()==prenom.lower():
                 print("-" * 10)
                 print(f"{row[2]} {row[1]} {row[4]}")
-                break
-            else:
-                print("-" * 10)
-                print("L'apprenant n'existe pas")
-                break
+                found = True
+                break  
+        if not found:
+            print("-" * 10)
+            print("L'apprenant n'existe pas")
 def menu():
     print("-")
     print("1. Ajouter un apprenant")
@@ -124,10 +127,13 @@ while True:
             else:
                 for row in rows:
                     print(f"{row[0]}- {row[1]} {row[2]} {row[4]} {row[3]} {row[5]} {row[6]}")
+                now = datetime.now()
+                date_pointage = now.date()
+                heure_pointage = now.time()
                 id_student = input("Entrer l'id : ")
                 statut_pointage = input("Changer le statut : ")
                 print("-" * 10)
-                modifier_apprenant(id_student, statut_pointage)
+                modifier_apprenant(statut_pointage, date_pointage, heure_pointage, id_student)
         case "5":
             cursor = connection.cursor()
             query = "select * from apprenant"
